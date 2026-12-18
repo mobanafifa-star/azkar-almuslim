@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أذكار وسبحة المسلم — العنوان الجديد</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;font-family:Tajawal,system-ui,Tahoma,sans-serif;background:#0B2023;color:#E3EEEA}a{color:#7CC3B8;font-size:18px}</style>
+</head>
+<body>
+<p>انتقل تطبيق أذكار وسبحة المسلم إلى عنوان جديد…<br><br><a id="go" href="https://azkar-almuslim.github.io/">azkar-almuslim.github.io</a></p>
+<script>
+/* تحويل تلقائي للعنوان الجديد مع نقل إعدادات المستخدم وسجل إنجازه (المحفوظة على جهازه) */
+(async () => {
+  const NEW = 'https://azkar-almuslim.github.io/';
+  const rest = location.pathname.replace(/^\/azkar-almuslim\/?/, '').replace(/^index\.html$/, '');
+  const url = NEW + rest + location.search;
+  let hash = location.hash;
+  try { for (const r of (await navigator.serviceWorker.getRegistrations())) await r.unregister(); } catch (e) {}
+  try {
+    const s = localStorage.getItem('adhkar.v4');
+    const d = await new Promise(res => {
+      try {
+        const q = indexedDB.open('azkar-db');
+        q.onsuccess = () => {
+          const db = q.result;
+          if (!db.objectStoreNames.contains('days')) return res([]);
+          const g = db.transaction('days').objectStore('days').getAll();
+          g.onsuccess = () => res(g.result || []); g.onerror = () => res([]);
+        };
+        q.onerror = () => res([]);
+      } catch (e) { res([]); }
+    });
+    if (s || d.length) hash = '#migrate=' + encodeURIComponent(JSON.stringify({ s, d }));
+  } catch (e) {}
+  document.getElementById('go').href = url + hash;
+  location.replace(url + hash);
+})();
+</script>
+</body>
+</html>
